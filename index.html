@@ -338,7 +338,7 @@ function renderTopbar(){
           <button class="inline-save" id="nameSaveBtn">저장</button>
           <button class="inline-cancel" id="nameCancelBtn">취소</button>
         </div>
-        <div class="sub">v2.5 · ${currentUser?currentUser.email:""}</div>
+        <div class="sub">v2.6 · ${currentUser?currentUser.email:""}</div>
       </div>
     </div>
     <button class="iconbtn" id="logoutBtn" title="로그아웃">⎋</button>`;
@@ -485,8 +485,7 @@ function renderList(){
     else if(worstStat>=1){statusClass="soon";statusText="곧 교체";}
     const urgency=statusClass==="over"?0:statusClass==="soon"?1:2;
     const pct=Math.min(100,Math.max(0,Math.round((currentKm-lastRec.mileage)/meta.interval*100)));
-    const remainPct=100-pct;
-    const barColor=remain<=0?"var(--red)":remainPct>=50?"var(--green)":remainPct>=30?"var(--amber)":"var(--red)";
+    const barColor=statusClass==="over"?"var(--red)":statusClass==="soon"?"var(--amber)":"var(--green)";
     const remainText=remain<=0?`<b style="color:var(--red)">+${Math.abs(remain).toLocaleString("ko-KR")}km</b>`:`<b>${remain.toLocaleString("ko-KR")}</b>km 남음`;
     return {urgency,remain,html:`<div class="due-row"><span class="cat-name"><span class="swatch" style="background:${meta.color}"></span><span class="cat-name-inner">${meta.label}${meta.hint?`<span class="cat-hint">${meta.hint}</span>`:""}</span></span><span class="due-status ${statusClass}">${statusText}</span><div class="due-bar-wrap"><div class="due-bar" style="width:${pct}%;background:${barColor}"></div></div><span class="due-km">${remainText}</span><span class="due-last">${lastRec.date?fmtDate(lastRec.date):"-"}</span></div>`};
   });
