@@ -215,16 +215,16 @@ const DEFAULT_TABS = [
 ];
 
 const CATS = {
-  engine:    {label:"엔진오일",    color:"#e8862b", interval:10000, hint:null,          match:["엔진오일"]},
-  mission:   {label:"미션오일",    color:"#4a6fa5", interval:60000, hint:"6~8만km 교환", match:["미션오일","변속기오일"]},
-  fuel:      {label:"연료필터",    color:"#d2483f", interval:40000, hint:"4~6만km 교환", match:["연료필터"]},
-  brake:     {label:"브레이크오일", color:"#3f8f5f", interval:40000, hint:"2년 교환",    match:["브레이크오일","브레이크"]},
-  air:       {label:"에어필터",    color:"#9b7ede", interval:10000, hint:null,          match:["에어필터"]},
-  oilfilter: {label:"오일필터",    color:"#c99a3e", interval:10000, hint:null,          match:["오일필터"]},
-  wiper:     {label:"와이퍼",      color:"#5b9bd5", interval:20000, hint:"2만km 교환",   match:["와이퍼"]},
-  tire:      {label:"타이어",      color:"#e06c75", interval:50000, hint:"5만km 교환",   match:["타이어"]},
-  labor:     {label:"공임",        color:"#888b94", interval:null,  hint:null,          match:["공임"]},
-  etc:       {label:"기타",        color:"#888b94", interval:null,  hint:null,          match:[]},
+  engine:    {label:"엔진오일",    color:"#e8862b", interval:10000, yearInterval:1,    hint:"1만km 또는 1년", match:["엔진오일"]},
+  mission:   {label:"미션오일",    color:"#4a6fa5", interval:60000, yearInterval:null, hint:"6~8만km 교환",   match:["미션오일","변속기오일"]},
+  fuel:      {label:"연료필터",    color:"#d2483f", interval:40000, yearInterval:null, hint:"4~6만km 교환",   match:["연료필터"]},
+  brake:     {label:"브레이크오일", color:"#3f8f5f", interval:40000, yearInterval:2,   hint:"2년 또는 4만km", match:["브레이크오일","브레이크"]},
+  air:       {label:"에어필터",    color:"#9b7ede", interval:20000, yearInterval:2,    hint:"2만km 또는 2년", match:["에어필터"]},
+  oilfilter: {label:"오일필터",    color:"#c99a3e", interval:10000, yearInterval:1,    hint:"1만km 또는 1년", match:["오일필터"]},
+  wiper:     {label:"와이퍼",      color:"#5b9bd5", interval:20000, yearInterval:1,    hint:"2만km 또는 1년", match:["와이퍼"]},
+  tire:      {label:"타이어",      color:"#e06c75", interval:50000, yearInterval:null, hint:"5만km 교환",     match:["타이어"]},
+  labor:     {label:"공임",        color:"#888b94", interval:null,  yearInterval:null, hint:null,             match:["공임"]},
+  etc:       {label:"기타",        color:"#888b94", interval:null,  yearInterval:null, hint:null,             match:[]},
 };
 function detectCat(label){
   for(const k in CATS){ if(k==="etc") continue; if(CATS[k].match.some(m=>label.includes(m))) return k; }
@@ -338,7 +338,7 @@ function renderTopbar(){
           <button class="inline-save" id="nameSaveBtn">저장</button>
           <button class="inline-cancel" id="nameCancelBtn">취소</button>
         </div>
-        <div class="sub">v2.4 · ${currentUser?currentUser.email:""}</div>
+        <div class="sub">v2.5 · ${currentUser?currentUser.email:""}</div>
       </div>
     </div>
     <button class="iconbtn" id="logoutBtn" title="로그아웃">⎋</button>`;
@@ -471,15 +471,12 @@ function renderList(){
     const nextDue=lastRec.mileage+meta.interval, remain=nextDue-currentKm;
     // km 기준 상태 (0=ok,1=soon,2=over)
     const kmStat=remain<=0?2:remain<=5000?1:0;
-    // 날짜 기준 상태 (hint에 "년" 포함 항목)
+    // 날짜 기준 상태 (yearInterval 있는 항목)
     let dateStat=0;
-    if(meta.hint&&meta.hint.includes("년")){
-      const years=parseFloat(meta.hint);
-      if(!isNaN(years)){
-        const lastMs=new Date(lastRec.date+"T00:00:00").getTime();
-        const elapsedYears=(Date.now()-lastMs)/(1000*60*60*24*365.25);
-        dateStat=elapsedYears>=years?2:elapsedYears>=years*0.9?1:0;
-      }
+    if(meta.yearInterval){
+      const lastMs=new Date(lastRec.date+"T00:00:00").getTime();
+      const elapsedYears=(Date.now()-lastMs)/(1000*60*60*24*365.25);
+      dateStat=elapsedYears>=meta.yearInterval?2:elapsedYears>=meta.yearInterval*0.9?1:0;
     }
     // 더 많이 남은(더 유리한) 기준 채택
     const worstStat=Math.min(kmStat,dateStat);
